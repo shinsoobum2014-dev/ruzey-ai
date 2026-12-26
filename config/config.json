@@ -1,0 +1,23 @@
+{
+  "model": {
+    "vocab_size": 259,
+    "d_model": 128,
+    "n_heads": 4,
+    "n_layers": 4,
+    "max_seq_len": 256,
+    "dropout": 0.1
+  },
+  "training": {
+    "batch_size": 16,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.01,
+    "train_steps": 1000,
+    "eval_interval": 100,
+    "seed": 42
+  },
+  "generation": {
+    "max_new_tokens": 120,
+    "temperature": 0.8,
+    "top_k": 40
+  }
+}
