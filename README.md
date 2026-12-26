@@ -1,72 +1,95 @@
 # RUZEY AI
 
-**Independent language-model research project — version 0.1.0**
+**Independent language-model research project — version 0.2.0**
 
-RUZEY AI is an experimental decoder-only Transformer language model implemented from scratch with PyTorch. It does not download or call a pretrained language model, Ollama, or a hosted LLM API.
+RUZEY AI is an experimental decoder-only Transformer language model built from random initialization with PyTorch. It does not load a pretrained language model, call Ollama, or depend on a hosted LLM API.
 
-> This is a learning/research prototype, not a production-grade assistant. A randomly initialized model will not produce useful language until trained on a sufficiently large, clean dataset.
-
-## Features
-- UTF-8 byte tokenizer (vocabulary size 259; 3 reserved tokens)
-- Decoder-only causal Transformer with learned positional embeddings
-- Next-token training on plain-text files
-- Checkpoint saving and loading
-- Temperature / top-k sampling
-- Interactive terminal chat
-- FastAPI inference endpoint
-- Basic unit tests
+## Current capabilities
+- Lossless UTF-8 byte tokenizer (259 token IDs; not BPE)
+- Decoder-only causal Transformer with tied token/output embeddings
+- Efficient causal attention through PyTorch SDPA
+- Recursive UTF-8 text corpus loading
+- Train/validation split and validation-loss measurement
+- Gradient clipping and AdamW optimizer
+- Checkpoint saving and optional training resume
+- Temperature, top-k, and repetition-penalty sampling
+- Interactive terminal chat with a short rolling conversation context
+- Local FastAPI endpoints: /, /health, /generate
+- Unit tests for tokenizer, model, batching, and generation
 
 ## Requirements
 - Python 3.10+
-- PyTorch
+- PyTorch 2.2+
 - Windows, Linux, or macOS
 - CPU supported; CUDA is optional
 
-## Setup (Windows PowerShell)
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+## Windows setup
+Open PowerShell in the project folder:
 
-## Prepare training data
-Put UTF-8 `.txt` files in `data/raw/`. Use text that you have permission to use. Do not place private client information, passwords, or sensitive personal data in training files.
+    py -3.11 -m venv .venv
+    .venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    pip install -r requirements.txt
+
+If PowerShell blocks activation, run this once in the current terminal:
+
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+Then activate the environment again.
+
+## Add training data
+Put UTF-8 .txt files inside data/raw/ (subfolders are also scanned). Use text you own, wrote, or have permission to use. Avoid personal information, passwords, private messages, and confidential documents.
+
+The included example.txt is only a pipeline smoke-test corpus. It is far too small to teach a useful assistant.
+
+## Verify the installation
+    python -m pytest -q
 
 ## Train from scratch
-```powershell
-python train.py --steps 1000
-```
-The default configuration is deliberately small for CPU experimentation. Training quality depends heavily on the amount and quality of data. Start with a small step count to verify the pipeline.
+    python train.py --steps 5
+
+After confirming that works, try a longer run:
+
+    python train.py --steps 1000
+
+Continue a previous run:
+
+    python train.py --resume --steps 500
+
+Choose CPU explicitly:
+
+    python train.py --device cpu --steps 20
+
+Training steps are additional steps when using --resume. The latest checkpoint is saved to checkpoints/ruzey_latest.pt. The best validation checkpoint is saved separately to checkpoints/ruzey_best.pt.
 
 ## Chat
-```powershell
-python chat.py
-```
-The chat command loads `checkpoints/ruzey_latest.pt`. Train a checkpoint first.
+    python chat.py
 
-## API
-```powershell
-uvicorn api.server:app --reload
-```
-Open `http://127.0.0.1:8000/docs` for the local API documentation.
+Commands inside chat:
+- /clear — clear the short conversation context
+- /help — show commands
+- /exit — quit
 
-## Project layout
-- `ruzey/tokenizer.py`: byte tokenizer
-- `ruzey/model.py`: Transformer architecture
-- `ruzey/data.py`: text dataset
-- `ruzey/training.py`: training loop and checkpointing
-- `ruzey/generation.py`: autoregressive generation
-- `train.py`, `chat.py`: command-line entry points
-- `api/server.py`: local HTTP API
-- `tests/`: basic tests
+The model must be trained first. A model trained on a tiny example corpus will produce poor or nonsensical output; this is expected.
 
-## Roadmap
-1. 0.1.0 — minimal from-scratch model and training pipeline
-2. 0.2.0 — tokenizer evaluation, validation split, resumable training, metrics
-3. 0.3.0 — conversation formatting and instruction fine-tuning
-4. 0.4.0 — memory and permission-limited agent tools
-5. 1.0.0 — deployment hardening, monitoring, safety and evaluation
+## Local API
+    uvicorn api.server:app --host 127.0.0.1 --port 8000
 
-## Safety and limitations
-RUZEY AI is not legal counsel and must not be used to make legal decisions or handle real client matters. Any future legal-domain output must be reviewed by a qualified human professional. Do not expose the development API to the public internet without authentication, rate limits, TLS, and security review.
+Open http://127.0.0.1:8000/docs to inspect the API. The server is intended for local development only. Do not expose it to the public internet without authentication, rate limiting, TLS, and a security review.
+
+## Project structure
+- ruzey/tokenizer.py — byte tokenizer
+- ruzey/model.py — Transformer architecture
+- ruzey/data.py — corpus loading, splitting, batches
+- ruzey/training.py — training, evaluation, checkpoints
+- ruzey/generation.py — text generation
+- train.py — training command
+- chat.py — terminal chat
+- api/server.py — local API
+- config/config.json — model and training settings
+- tests/ — automated tests
+
+## Important limitations
+This is a small research prototype, not a production LLM. It has not been pretrained on a large corpus or instruction-tuned. Byte tokenization is simple but inefficient for Korean because one Hangul character occupies multiple UTF-8 bytes. A capable Korean assistant requires a much larger, carefully licensed corpus, a better tokenizer, extensive compute, instruction tuning, and rigorous evaluation.
+
+RUZEY AI is not legal counsel and must not be used to make legal decisions or handle real client matters. Any future legal-domain output must be reviewed by a qualified human professional.
