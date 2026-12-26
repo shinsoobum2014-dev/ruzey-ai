@@ -59,11 +59,12 @@ def train(model: RuzeyLanguageModel, batcher: TokenBatcher,
           eval_interval: int = 100,
           eval_batches: int = 10,
           optimizer_state: dict | None = None,
-          start_step: int = 0) -> None:
+          start_step: int = 0,
+          weight_decay: float = 0.01) -> None:
     if steps < 1:
         raise ValueError("steps must be at least 1.")
     optimizer = torch.optim.AdamW(
-        model.parameters(), lr=learning_rate, weight_decay=0.01
+        model.parameters(), lr=learning_rate, weight_decay=weight_decay
     )
     if optimizer_state:
         optimizer.load_state_dict(optimizer_state)
