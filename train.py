@@ -77,6 +77,7 @@ def main():
         eval_batches=int(training_config.get("eval_batches", 10)),
         optimizer_state=optimizer_state,
         start_step=start_step,
+        weight_decay=float(training_config.get("weight_decay", 0.01)),
     )
 
 
