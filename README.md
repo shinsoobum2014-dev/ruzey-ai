@@ -62,6 +62,16 @@ Choose CPU explicitly:
 
 Training steps are additional steps when using --resume. The latest checkpoint is saved to checkpoints/ruzey_latest.pt. The best validation checkpoint is saved separately to checkpoints/ruzey_best.pt.
 
+## Evaluate a checkpoint
+    python evaluate.py --batches 20
+
+This reports validation loss and byte-level perplexity. Perplexity values from byte tokenization are not directly comparable with models using word or subword tokenizers.
+
+## Environment diagnostics
+    python diagnostics.py
+
+This prints the Python/PyTorch versions and whether CUDA is available. An AMD integrated GPU is not automatically usable through CUDA.
+
 ## Chat
     python chat.py
 
@@ -84,6 +94,9 @@ Open http://127.0.0.1:8000/docs to inspect the API. The server is intended for l
 - ruzey/training.py — training, evaluation, checkpoints
 - ruzey/generation.py — text generation
 - train.py — training command
+- evaluate.py — validation evaluation
+- diagnostics.py — environment and device report
+- CHANGELOG.md — version history
 - chat.py — terminal chat
 - api/server.py — local API
 - config/config.json — model and training settings
